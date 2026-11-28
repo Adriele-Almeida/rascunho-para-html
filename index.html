@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Controle | Adriele Almeida</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        void: '#050505',
+                        matte: '#171717',
+                        limeled: '#C2E300',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base DNA Visual: Preto Profundo #050505 e Textura Fosca */
+        body {
+            background-color: #050505;
+            color: #FFFFFF;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Textura granulada sutil para simular acabamento fosco aveludado */
+        .matte-noise {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* Botão 3D Hiper-realista em Alto-Relevo Fosco (#171717) */
+        .btn-3d-matte {
+            background: linear-gradient(145deg, #1b1b1b, #121212);
+            border-radius: 20px;
+            box-shadow: 
+                8px 8px 18px #020202,
+                -4px -4px 12px rgba(255, 255, 255, 0.035),
+                inset 0 1px 1px rgba(255, 255, 255, 0.08),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.7);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Elevação sutil no hover quando a luz está acesa */
+        .btn-3d-matte.led-active:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(145deg, #1e1e1e, #141414);
+            box-shadow: 
+                12px 14px 24px #010101,
+                -5px -5px 14px rgba(194, 227, 0, 0.06),
+                inset 0 1px 1px rgba(194, 227, 0, 0.22),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Efeito mecânico ao pressionar o botão */
+        .btn-3d-matte:active {
+            transform: translateY(2px) scale(0.985);
+            box-shadow: 
+                3px 3px 8px #010101,
+                inset 0 3px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Estado APAGADO (após clicar) - Relevo recolhido e fosco neutro */
+        .btn-3d-matte.led-off {
+            background: linear-gradient(145deg, #111111, #0c0c0c);
+            box-shadow: 
+                4px 4px 10px #020202,
+                inset 0 2px 5px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(255, 255, 255, 0.02);
+        }
+
+        .btn-3d-matte.led-off:hover {
+            transform: translateY(-1px);
+            background: linear-gradient(145deg, #141414, #0e0e0e);
+        }
+
+        /* Luz LED Verde-Lima (#C2E300) */
+        .led-indicator {
+            width: 9px;
+            height: 9px;
+            border-radius: 9999px;
+            background-color: #C2E300;
+            box-shadow: 
+                0 0 8px #C2E300,
+                0 0 16px rgba(194, 227, 0, 0.65),
+                inset 0 1px 2px #FFFFFF;
+            transition: all 0.45s ease;
+            animation: pulseLed 3.5s infinite ease-in-out;
+        }
+
+        /* Feixe de luz sutil emanando do LED na superfície fosca */
+        .led-ambient-glow {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle at 82% 18%, rgba(194, 227, 0, 0.14) 0%, transparent 68%);
+            border-radius: 20px;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+            opacity: 1;
+        }
+
+        /* Estado apagado do LED */
+        .led-off .led-indicator {
+            background-color: #262626;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+            animation: none;
+        }
+
+        .led-off .led-ambient-glow {
+            opacity: 0;
+        }
+
+        /* Ícone 3D em baixo-relevo interno */
+        .icon-well {
+            background: #0d0d0d;
+            box-shadow: 
+                inset 2px 2px 5px #030303,
+                inset -1px -1px 3px rgba(255, 255, 255, 0.04);
+            transition: all 0.35s ease;
+        }
+
+        .led-active .icon-well svg {
+            color: #C2E300;
+            filter: drop-shadow(0 0 6px rgba(194, 227, 0, 0.35));
+            transition: all 0.35s ease;
+        }
+
+        .led-off .icon-well svg {
+            color: #525252;
+            filter: none;
+            transition: all 0.35s ease;
+        }
+
+        /* Animação sutil e elegante de respiração do LED */
+        @keyframes pulseLed {
+            0%, 100% {
+                opacity: 1;
+                box-shadow: 0 0 8px #C2E300, 0 0 16px rgba(194, 227, 0, 0.6), inset 0 1px 2px #FFFFFF;
+            }
+            50% {
+                opacity: 0.72;
+                box-shadow: 0 0 5px #C2E300, 0 0 10px rgba(194, 227, 0, 0.3), inset 0 1px 1px #FFFFFF;
+            }
+        }
+
+        /* Barra de busca fosca em alto-relevo */
+        .search-matte {
+            background: #121212;
+            box-shadow: 
+                inset 4px 4px 10px #040404,
+                inset -2px -2px 6px rgba(255, 255, 255, 0.03);
+        }
+
+        /* Botão utilitário fosco */
+        .control-pill {
+            background: linear-gradient(145deg, #1a1a1a, #111111);
+            box-shadow: 
+                5px 5px 12px #020202,
+                -2px -2px 8px rgba(255, 255, 255, 0.03),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .control-pill:active {
+            box-shadow: inset 3px 3px 7px #020202;
+            transform: scale(0.97);
+        }
+
+        /* Scrollbar minimalista */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f1f1f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C2E300;
+        }
+    </style>
+</head>
+<body class="matte-noise min-h-screen antialiased selection:bg-[#C2E300] selection:text-[#050505]">
+
+    <!-- Container Principal -->
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-14">
+
+        <!-- Cabeçalho Minimalista Sem Linhas -->
+        <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+            <div class="space-y-2">
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#121212] shadow-inner">
+                    <span class="w-2 h-2 rounded-full bg-[#C2E300] shadow-[0_0_8px_#C2E300]"></span>
+                    <span class="text-[11px] font-semibold tracking-[0.2em] uppercase text-neutral-300">Adriele Almeida • A Filha dos Robôs</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight text-white leading-tight">
+                    Central de Execução
+                </h1>
+            </div>
+        </header>
+
+        <!-- Barra de Pesquisa e Filtros Sutis -->
+        <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-10">
+            <!-- Campo de Busca Fosco -->
+            <div class="relative flex-1 max-w-md">
+                <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                    <svg class="w-4 h-4 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+                <input type="text" id="search-input" placeholder="Buscar..." 
+                    class="search-matte w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-[#C2E300]/50 transition-all">
+            </div>
+
+            <!-- Filtros de Estado LED -->
+            <div class="flex items-center gap-2 bg-[#0e0e0e] p-1.5 rounded-2xl shadow-inner self-start sm:self-auto">
+                <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-medium transition-all bg-[#1c1c1c] text-white shadow">
+                    Todos
+                </button>
+                <button data-filter="lit" class="filter-btn px-4 py-2 rounded-xl text-xs font-medium transition-all text-neutral-400 hover:text-white flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#C2E300]"></span>
+                    Acesos
+                </button>
+                <button data-filter="off" class="filter-btn px-4 py-2 rounded-xl text-xs font-medium transition-all text-neutral-400 hover:text-white flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-neutral-600"></span>
+                    Apagados
+                </button>
+            </div>
+        </section>
+
+        <!-- Grade de Botões 3D Foscos -->
+        <main id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+            <!-- Os botões são injetados via JavaScript -->
+        </main>
+
+        <!-- Mensagem caso a busca não encontre nada -->
+        <div id="empty-state" class="hidden py-20 text-center">
+            <p class="text-neutral-500 text-sm">Nenhum resultado encontrado.</p>
+        </div>
+
+    </div>
+
+    <!-- Notificação Flutuante Sutil (Toast) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+        <div class="bg-[#171717] text-white px-4 py-3 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.85)] flex items-center gap-3">
+            <span id="toast-dot" class="w-2 h-2 rounded-full bg-[#C2E300]"></span>
+            <span id="toast-text" class="text-xs font-medium tracking-wide">Copiado</span>
+        </div>
+    </div>
+
+    <script>
+        // Lista completa dos 60 links fornecidos
+        const rawUrls = [
+            "https://fluxo-v2-tau.vercel.app/",
+            "https://avisos-da-dot.vercel.app/",
+            "https://links-publicados.vercel.app/",
+            "https://painel-postagens-automatizadas-iron.vercel.app/",
+            "https://crm-iron-supply.vercel.app/",
+            "https://descodificado.vercel.app/",
+            "https://bot-em-acao.vercel.app/",
+            "https://central-de-execucao.vercel.app/",
+            "https://painel-de-execucao.vercel.app/",
+            "https://iron-supply-postagem-instagram.vercel.app/",
+            "https://estudo-tech-por-dentro-v3.vercel.app/",
+            "https://estudo-tech-por-dentro-v2.vercel.app/",
+            "https://painel-acompanhamento-diario-adriel.vercel.app/",
+            "https://sistema-instagram-adriele-vendas.vercel.app/",
+            "https://estudo-tech-por-dentro.vercel.app/",
+            "https://dayana-freitas-simulados-zero-2026.vercel.app/",
+            "https://app-preparatorio-simulados-dayana-f.vercel.app/",
+            "https://app-preparatorio-simulados-dayana.vercel.app/",
+            "https://anotacoes-rapidas-adriele-almeida.vercel.app/",
+            "https://v2-painel-operacional-adriele-almei.vercel.app/",
+            "https://painel-operacional-adriele-almeida.vercel.app/",
+            "https://orquestra-chatgpt.vercel.app/",
+            "https://link-vercel-sigma.vercel.app/",
+            "https://teste-iphone-python.vercel.app/",
+            "https://painel-ecossistema-adriele.vercel.app/",
+            "https://central-projetos-adriele.vercel.app/",
+            "https://iron-supply-conferencia.vercel.app/",
+            "https://evolucao-habilidades-adriele-2026.vercel.app/",
+            "https://painel-monitor-conversas.vercel.app/",
+            "https://atlas-da-filha-dos-robos.vercel.app/",
+            "https://universo-adriele.vercel.app/",
+            "https://meu-mundo-adriele.vercel.app/",
+            "https://memoria-do-caos-powershell.vercel.app/",
+            "https://iron-supply-triagem.vercel.app/",
+            "https://o-maestro.vercel.app/",
+            "https://central-atalhos-adriele.vercel.app/",
+            "https://central-adriele.vercel.app/",
+            "https://atalhos-e-textos-flame.vercel.app/",
+            "https://volt-opal-rho.vercel.app/",
+            "https://sinal-02.vercel.app/",
+            "https://sinal-teal.vercel.app/",
+            "https://catalogo-pypi.vercel.app/",
+            "https://painel-postagem-phi.vercel.app/",
+            "https://iron-supply-postagem-v2.vercel.app/",
+            "https://central-construtor.vercel.app/",
+            "https://agenda-pessoal-blush.vercel.app/",
+            "https://iron-supply-programacao.vercel.app/",
+            "https://hub-adriele.vercel.app/",
+            "https://historico-outubro-chatgpt.vercel.app/",
+            "https://legendas-iron-supply.vercel.app/",
+            "https://comparador-imagens.vercel.app/",
+            "https://vitrine-iron-supply-v2.vercel.app/",
+            "https://vitrine-iron-supply.vercel.app/",
+            "https://personnalite-triagem.vercel.app/",
+            "https://dash-exec.vercel.app/",
+            "https://teste-grok.vercel.app/",
+            "https://turbinar-guia-instagram.vercel.app/",
+            "https://chatgpt-turbinar-instagram.vercel.app/",
+            "https://arquiteto-de-iscas-jfcj.vercel.app/",
+            "https://arquiteto-de-iscas.vercel.app/"
+        ];
+
+        // Chave para salvar o estado das luzes no dispositivo
+        const STORAGE_KEY = 'adriele_dna_leds_off_v1';
+        let offUrls = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // Formata o slug da URL mantendo apenas o nome limpo do aplicativo (sem sufixos de deploy/nomes extras)
+        function formatAppName(url) {
+            try {
+                const hostname = new URL(url).hostname;
+                let slug = hostname.replace('.vercel.app', '');
+
+                // Remove sufixos aleatórios da Vercel e sufixos de nomes próprios finais
+                slug = slug
+                    .replace(/-(tau|sigma|phi|blush|jfcj|opal-rho|teal|flame|adriele-almeida|adriele-almei|adriele|adriel|almeida|almei|dayana-f|dayana)$/i, '')
+                    .replace(/-(adriele-almeida|adriele-almei|adriele|adriel|almeida|almei)$/i, '');
+
+                const wordMap = {
+                    'crm': 'CRM',
+                    'v2': 'V2',
+                    'v3': 'V3',
+                    'chatgpt': 'ChatGPT',
+                    'pypi': 'PyPI',
+                    'powershell': 'PowerShell',
+                    'iphone': 'iPhone',
+                    'python': 'Python',
+                    'grok': 'Grok',
+                    'da': 'da',
+                    'de': 'de',
+                    'do': 'do',
+                    'dos': 'dos',
+                    'e': 'e',
+                    'em': 'em',
+                    'o': 'O',
+                    'por': 'por'
+                };
+
+                return slug
+                    .split('-')
+                    .map((word, index) => {
+                        const lower = word.toLowerCase();
+                        if (wordMap[lower]) {
+                            return (index === 0) 
+                                ? wordMap[lower].charAt(0).toUpperCase() + wordMap[lower].slice(1)
+                                : wordMap[lower];
+                        }
+                        return lower.charAt(0).toUpperCase() + lower.slice(1);
+                    })
+                    .join(' ');
+            } catch (e) {
+                return url;
+            }
+        }
+
+        // Seleciona um ícone 3D minimalista contextual baseado no nome do app
+        function getCategoryIcon(slug) {
+            const s = slug.toLowerCase();
+            if (s.includes('bot') || s.includes('robos') || s.includes('chatgpt') || s.includes('grok') || s.includes('orquestra') || s.includes('maestro')) {
+                // Ícone Núcleo Neural / IA
+                return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>`;
+            }
+            if (s.includes('instagram') || s.includes('postag') || s.includes('legendas') || s.includes('vitrine') || s.includes('imagens')) {
+                // Ícone Mídia / Vitrine
+                return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>`;
+            }
+            if (s.includes('painel') || s.includes('dash') || s.includes('central') || s.includes('hub') || s.includes('ecossistema') || s.includes('execucao')) {
+                // Ícone Painel de Controle / Grid
+                return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>`;
+            }
+            if (s.includes('iron') || s.includes('crm') || s.includes('triagem') || s.includes('conferencia') || s.includes('vendas')) {
+                // Ícone Operação / Fluxo
+                return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`;
+            }
+            if (s.includes('estudo') || s.includes('simulado') || s.includes('dayana') || s.includes('evolucao') || s.includes('guia')) {
+                // Ícone Conhecimento / Precisão
+                return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
+            }
+            // Ícone Padrão Terminal / Módulo
+            return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`;
+        }
+
+        // Exibe feedback visual sutil
+        let toastTimeout;
+        function showToast(message, isLit = false) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            const toastDot = document.getElementById('toast-dot');
+            
+            toastText.textContent = message;
+            toastDot.style.backgroundColor = isLit ? '#C2E300' : '#525252';
+            toastDot.style.boxShadow = isLit ? '0 0 8px #C2E300' : 'none';
+
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2400);
+        }
+
+        // Salva estado no localStorage
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...offUrls]));
+        }
+
+        // Copia o link para a área de transferência sem acionar o clique do botão principal
+        function copyLink(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link copiado', true);
+            } catch (err) {
+                showToast('Erro ao copiar', false);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Renderiza os botões na grade
+        function renderButtons() {
+            const grid = document.getElementById('apps-grid');
+            const emptyState = document.getElementById('empty-state');
+            grid.innerHTML = '';
+
+            const filtered = rawUrls.filter(url => {
+                const isOff = offUrls.has(url);
+                const title = formatAppName(url).toLowerCase();
+                const matchesSearch = title.includes(searchQuery) || url.toLowerCase().includes(searchQuery);
+                
+                if (!matchesSearch) return false;
+                if (currentFilter === 'lit') return !isOff;
+                if (currentFilter === 'off') return isOff;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach((url) => {
+                const isOff = offUrls.has(url);
+                const title = formatAppName(url);
+
+                // Elemento <a> compacto com ícone + nome na mesma linha e caixinha de URL + copiar abaixo
+                const btn = document.createElement('a');
+                btn.href = url;
+                btn.target = '_blank';
+                btn.rel = 'noopener noreferrer';
+                btn.className = `btn-3d-matte ${isOff ? 'led-off' : 'led-active'} p-4 flex flex-col justify-between gap-3 group`;
+
+                btn.innerHTML = `
+                    <!-- Brilho ambiental do LED na textura fosca -->
+                    <div class="led-ambient-glow"></div>
+
+                    <!-- Linha Superior Compacta: Ícone 3D + Nome do Aplicativo na frente + LED -->
+                    <div class="flex items-center justify-between gap-3 relative z-10">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="icon-well w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+                                ${getCategoryIcon(url)}
+                            </div>
+                            <h2 class="text-sm sm:text-[15px] font-medium leading-snug tracking-tight truncate transition-colors duration-300 ${isOff ? 'text-neutral-400' : 'text-white group-hover:text-[#C2E300]'}" title="${title}">
+                                ${title}
+                            </h2>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="status-label text-[10px] font-semibold tracking-widest uppercase ${isOff ? 'text-neutral-600' : 'text-[#C2E300]/90'}">
+                                ${isOff ? 'OFF' : 'ON'}
+                            </span>
+                            <span class="led-indicator"></span>
+                        </div>
+                    </div>
+
+                    <!-- Linha Inferior: Caixinha com a URL + Botão de Copiar na frente -->
+                    <div class="relative z-10 flex items-center gap-2">
+                        <div class="icon-well flex-1 px-2.5 py-1.5 rounded-xl flex items-center min-w-0">
+                            <span class="text-[11px] text-neutral-400 truncate font-normal select-all">
+                                ${url}
+                            </span>
+                        </div>
+                        <button type="button" class="copy-url-btn icon-well w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-neutral-400 hover:text-[#C2E300] transition-colors cursor-pointer" title="Copiar URL">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                // Botãozinho de copiar: impede abrir o link e copia a URL
+                const copyBtn = btn.querySelector('.copy-url-btn');
+                copyBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    copyLink(url);
+                });
+
+                // Ao clicar no botão principal: apaga a luz imediatamente e abre o site diretamente
+                btn.addEventListener('click', (e) => {
+                    if (e.target.closest('.copy-url-btn')) return;
+
+                    if (!offUrls.has(url)) {
+                        offUrls.add(url);
+                        saveState();
+
+                        // Atualiza visualmente o botão na hora sem perder o clique do link
+                        btn.classList.remove('led-active');
+                        btn.classList.add('led-off');
+                        const label = btn.querySelector('.status-label');
+                        if (label) {
+                            label.textContent = 'OFF';
+                            label.classList.remove('text-[#C2E300]/90');
+                            label.classList.add('text-neutral-600');
+                        }
+                        const h2 = btn.querySelector('h2');
+                        if (h2) {
+                            h2.classList.remove('text-white', 'group-hover:text-[#C2E300]');
+                            h2.classList.add('text-neutral-400');
+                        }
+
+                        if (currentFilter === 'lit') {
+                            setTimeout(renderButtons, 350);
+                        }
+                    }
+                });
+
+                grid.appendChild(btn);
+            });
+        }
+
+        // Eventos de Busca
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase().trim();
+            renderButtons();
+        });
+
+        // Eventos de Filtro (Todos / Acesos / Apagados)
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-[#1c1c1c]', 'text-white', 'shadow');
+                    b.classList.add('text-neutral-400');
+                });
+                btn.classList.add('bg-[#1c1c1c]', 'text-white', 'shadow');
+                btn.classList.remove('text-neutral-400');
+                
+                currentFilter = btn.dataset.filter;
+                renderButtons();
+            });
+        });
+
+        // Inicialização
+        renderButtons();
+    </script>
+</body>
+</html>
